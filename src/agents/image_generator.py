@@ -9,6 +9,7 @@ from openai import AsyncOpenAI
 from ..models.brief import Brief
 from ..models.proposal import ImageProposal, ProposalSet, ProposalStatus
 from ..models.feedback import HumanFeedback
+from ..models.image_model_config import ImageModelConfig, get_model_config
 from .prompt_builder import PromptBuilderAgent, GeneratedPrompt
 
 
@@ -16,6 +17,7 @@ class ImageGeneratorAgent:
     """
     Agent that generates images based on briefs.
     Uses PromptBuilderAgent for prompt creation and OpenAI for image generation.
+    Supports multiple image models with automatic capability detection.
     """
     
     def __init__(
@@ -23,7 +25,8 @@ class ImageGeneratorAgent:
         api_key: str,
         model: str = "gpt-4o",
         image_model: str = "dall-e-3",
-        output_dir: str = "output/images"
+        output_dir: str = "output/images",
+        model_config: Optional[ImageModelConfig] = None
     ):
         self.client = AsyncOpenAI(api_key=api_key)
         self.image_model = image_model
@@ -32,6 +35,9 @@ class ImageGeneratorAgent:
             model=f"openai:{model}",
             api_key=api_key
         )
+        
+        # Get model configuration (use provided or lookup from registry)
+        self.model_config = model_config or get_model_config(image_model)
         
         # Ensure output directory exists
         os.makedirs(output_dir, exist_ok=True)
@@ -88,25 +94,36 @@ class ImageGeneratorAgent:
         """Generate a single image proposal."""
         proposal_id = f"{brief.id}-iter{iteration}-prop{proposal_number}"
         
-        # Map brief dimensions to DALL-E 3 supported sizes
-        size = self._map_dimensions(brief.dimensions)
+        # Build generation parameters from model config
+        gen_params = self.model_config.get_generation_params(
+            size=brief.dimensions,
+            quality=self.model_config.default_quality
+        )
         
         try:
             # Generate image using OpenAI
             response = await self.client.images.generate(
-                model=self.image_model,
                 prompt=generated_prompt.main_prompt,
-                size=size,
-                quality="hd",
                 n=1,
-                response_format="url"
+                **gen_params
             )
             
-            image_url = response.data[0].url
-            revised_prompt = response.data[0].revised_prompt
+            image_data = response.data[0]
             
-            # Download and save the image
-            image_path = await self._save_image(image_url, proposal_id)
+            # Handle response based on format (URL or base64)
+            image_path = await self._save_image_from_response(
+                image_data=image_data,
+                proposal_id=proposal_id,
+                response_format=gen_params.get("response_format", "url")
+            )
+            
+            # Get image URL if available (for reference)
+            image_url = getattr(image_data, 'url', None)
+            
+            # Get revised_prompt only if model supports it
+            revised_prompt = None
+            if self.model_config.has_revised_prompt:
+                revised_prompt = getattr(image_data, 'revised_prompt', None)
             
             return ImageProposal(
                 id=proposal_id,
@@ -121,8 +138,7 @@ class ImageGeneratorAgent:
                 status=ProposalStatus.PENDING,
                 model_used=self.image_model,
                 generation_params={
-                    "size": size,
-                    "quality": "standard",
+                    **gen_params,
                     "revised_prompt": revised_prompt,
                     "variation_focus": generated_prompt.variation_focus
                 }
@@ -141,36 +157,69 @@ class ImageGeneratorAgent:
                 generation_params={"error": str(e)}
             )
     
-    async def _save_image(self, image_url: str, proposal_id: str) -> str:
-        """Download and save an image from URL."""
+    async def _save_image_from_response(
+        self,
+        image_data,
+        proposal_id: str,
+        response_format: str
+    ) -> str:
+        """
+        Save image from API response, handling both URL and base64 formats.
+        
+        Args:
+            image_data: Response data object from OpenAI
+            proposal_id: ID for naming the file
+            response_format: "url" or "b64_json"
+            
+        Returns:
+            Path to saved image file
+        """
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         filename = f"{proposal_id}_{timestamp}.png"
         filepath = os.path.join(self.output_dir, filename)
         
+        if response_format == "b64_json":
+            # Decode base64 and save directly
+            b64_data = getattr(image_data, 'b64_json', None)
+            if b64_data:
+                image_bytes = base64.b64decode(b64_data)
+                with open(filepath, 'wb') as f:
+                    f.write(image_bytes)
+            else:
+                raise ValueError("Expected b64_json but not found in response")
+        else:
+            # Download from URL
+            image_url = getattr(image_data, 'url', None)
+            if image_url:
+                await self._download_image(image_url, filepath)
+            else:
+                raise ValueError("Expected URL but not found in response")
+        
+        return filepath
+    
+    async def _download_image(self, image_url: str, filepath: str) -> None:
+        """Download an image from URL and save to file."""
         async with httpx.AsyncClient() as client:
             response = await client.get(image_url)
             response.raise_for_status()
             
+            # Detect format from content-type if possible, default to PNG
+            content_type = response.headers.get('content-type', 'image/png')
+            
             with open(filepath, 'wb') as f:
                 f.write(response.content)
-        
-        return filepath
     
-    def _map_dimensions(self, dimensions: str) -> str:
-        """Map requested dimensions to DALL-E 3 supported sizes."""
-        # DALL-E 3 supports: 1024x1024, 1792x1024, 1024x1792
-        try:
-            w, h = map(int, dimensions.lower().split('x'))
-            aspect_ratio = w / h
-            
-            if aspect_ratio > 1.3:  # Landscape
-                return "1792x1024"
-            elif aspect_ratio < 0.77:  # Portrait
-                return "1024x1792"
-            else:  # Square-ish
-                return "1024x1024"
-        except:
-            return "1024x1024"
+    async def _save_image(self, image_url: str, proposal_id: str) -> str:
+        """
+        Download and save an image from URL.
+        Kept for backwards compatibility.
+        """
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"{proposal_id}_{timestamp}.png"
+        filepath = os.path.join(self.output_dir, filename)
+        
+        await self._download_image(image_url, filepath)
+        return filepath
     
     async def regenerate_from_feedback(
         self,
