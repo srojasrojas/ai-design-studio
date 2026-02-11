@@ -1,0 +1,40 @@
+{
+  "id": "tech-saas-001",
+  "title": "Banner Lanzamiento Plataforma SaaS",
+  "description": "Banner para el lanzamiento de nueva plataforma SaaS de gestión de proyectos. Debe transmitir innovación, facilidad de uso y colaboración en equipo. Queremos mostrar equipos modernos trabajando de forma eficiente.",
+  "company_context": {
+    "id": "tech-startup",
+    "company_name": "Tech Startup Demo",
+    "industry": "technology",
+    "industry_description": "Tecnología e innovación",
+    "preferred_visual_style": "modern",
+    "color_palette": ["#6366F1", "#8B5CF6", "#EC4899"],
+    "typical_scenes": [
+      {
+        "name": "Colaboración digital",
+        "description": "Equipo trabajando con tecnología",
+        "key_elements": ["laptops", "pantallas", "ambiente moderno", "colaboración"],
+        "people_description": "Profesionales jóvenes y diversos trabajando juntos",
+        "setting": "Oficina moderna, espacio abierto, tecnología visible"
+      }
+    ],
+    "required_elements": ["tecnología", "innovación", "modernidad", "colaboración"],
+    "forbidden_elements": ["tecnología obsoleta", "ambientes anticuados"],
+    "typical_people": ["desarrollador", "diseñador", "product manager"],
+    "preferred_mood": ["innovador", "dinámico", "creativo", "futuro"],
+    "lighting_style": "Iluminación moderna, puede incluir luz azulada de pantallas",
+    "composition_notes": "Composición dinámica, puede ser más creativa"
+  },
+  "scene_preference": "Colaboración digital",
+  "target_audience": "Product managers y equipos de desarrollo",
+  "dimensions": "1200x628",
+  "use_case": "banner",
+  "tone": "innovador y dinámico",
+  "key_message": "Gestión de proyectos sin fricción",
+  "brand_guidelines": {
+    "primary_colors": ["#6366F1", "#8B5CF6"],
+    "secondary_colors": ["#EC4899"],
+    "style": "moderno y vibrante"
+  },
+  "num_proposals": 3
+}

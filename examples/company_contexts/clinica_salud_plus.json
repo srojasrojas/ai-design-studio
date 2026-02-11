@@ -1,0 +1,79 @@
+{
+  "id": "clinica-salud-plus",
+  "company_name": "Clínica Salud Plus",
+  "industry": "healthcare",
+  "industry_description": "Red de clínicas médicas con enfoque en atención primaria y especialidades",
+  "preferred_visual_style": "photorealistic",
+  "color_palette": ["#0066CC", "#00A859", "#FFFFFF", "#F0F8FF"],
+  "typical_scenes": [
+    {
+      "name": "Consulta médica",
+      "description": "Médico profesional revisando reporte junto a paciente en ambiente acogedor",
+      "key_elements": [
+        "médico con bata blanca",
+        "estetoscopio",
+        "tablet o computadora mostrando reporte",
+        "ambiente de consultorio moderno",
+        "luz natural suave"
+      ],
+      "people_description": "Médico profesional (30-50 años) y paciente en conversación tranquila",
+      "setting": "Consultorio médico moderno, limpio, con ventanas y luz natural. Colores claros y ambiente ordenado."
+    },
+    {
+      "name": "Equipo médico",
+      "description": "Equipo de profesionales de salud colaborando y revisando información",
+      "key_elements": [
+        "grupo de 2-3 profesionales",
+        "batas médicas",
+        "tecnología médica moderna",
+        "colaboración profesional"
+      ],
+      "people_description": "Equipo diverso de profesionales médicos (diferentes edades y géneros)",
+      "setting": "Pasillo o sala de reuniones de clínica moderna"
+    },
+    {
+      "name": "Atención personalizada",
+      "description": "Profesional de salud dando atención empática a paciente",
+      "key_elements": [
+        "contacto visual",
+        "gestos de cuidado",
+        "sonrisas cálidas",
+        "ambiente tranquilo"
+      ],
+      "people_description": "Profesional de salud y paciente en interacción cercana y empática",
+      "setting": "Sala de consulta cálida y bien iluminada"
+    }
+  ],
+  "required_elements": [
+    "profesionalismo",
+    "limpieza",
+    "tecnología moderna",
+    "calidez humana",
+    "confianza"
+  ],
+  "forbidden_elements": [
+    "sangre o fluidos",
+    "procedimientos invasivos",
+    "agujas o jeringas prominentes",
+    "expresiones de dolor",
+    "ambientes oscuros o intimidantes",
+    "equipamiento médico antiguo"
+  ],
+  "typical_people": [
+    "médico general",
+    "especialista",
+    "enfermera",
+    "paciente adulto",
+    "personal administrativo"
+  ],
+  "diversity_requirements": "Representar diversidad etaria (25-70 años) y de género. Mostrar profesionalismo sin perder calidez. Evitar estereotipos.",
+  "preferred_mood": [
+    "profesional",
+    "cálido",
+    "confiable",
+    "esperanzador",
+    "tranquilo"
+  ],
+  "lighting_style": "Luz natural suave y difusa. Ambiente luminoso pero no deslumbrante. Evitar sombras duras.",
+  "composition_notes": "Dejar espacio para texto en tercio superior o lateral izquierdo. Evitar clutter visual. Composición limpia y ordenada."
+}

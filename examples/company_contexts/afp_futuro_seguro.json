@@ -1,0 +1,78 @@
+{
+  "id": "afp-futuro-seguro",
+  "company_name": "AFP Futuro Seguro",
+  "industry": "finance",
+  "industry_description": "Administradora de Fondos de Pensiones con enfoque en planificación de retiro",
+  "preferred_visual_style": "corporate",
+  "color_palette": ["#003D7A", "#00A651", "#FFB81C", "#E8F4F8"],
+  "typical_scenes": [
+    {
+      "name": "Asesoría financiera",
+      "description": "Asesor explicando plan de pensiones a cliente con gráficos y proyecciones",
+      "key_elements": [
+        "laptop o tablet mostrando gráficos",
+        "documentos profesionales",
+        "ambiente de oficina moderna",
+        "gestos de explicación",
+        "confianza mutua"
+      ],
+      "people_description": "Asesor financiero profesional (30-50 años) y cliente (35-60 años) en conversación",
+      "setting": "Oficina moderna y ordenada, con luz natural. Ambiente corporativo pero acogedor."
+    },
+    {
+      "name": "Planificación de futuro",
+      "description": "Personas visualizando su futuro de retiro con tranquilidad",
+      "key_elements": [
+        "expresiones de tranquilidad",
+        "elementos que sugieren futuro positivo",
+        "crecimiento y estabilidad",
+        "familia o pareja"
+      ],
+      "people_description": "Adultos (40-65 años) pensando en su futuro con optimismo",
+      "setting": "Ambiente inspirador, puede ser exterior con buena iluminación o interior moderno"
+    },
+    {
+      "name": "Crecimiento patrimonial",
+      "description": "Visualización de crecimiento y seguridad financiera",
+      "key_elements": [
+        "gráficos ascendentes",
+        "elementos de seguridad y estabilidad",
+        "profesionalismo",
+        "confianza"
+      ],
+      "people_description": "Profesionales o familias en diferentes etapas de vida",
+      "setting": "Ambiente corporativo moderno"
+    }
+  ],
+  "required_elements": [
+    "profesionalismo",
+    "confianza",
+    "crecimiento",
+    "estabilidad",
+    "futuro positivo"
+  ],
+  "forbidden_elements": [
+    "dinero en efectivo excesivo",
+    "lujo ostentoso",
+    "elementos infantiles o poco serios",
+    "referencias a crisis o pérdidas",
+    "ambientes precarios"
+  ],
+  "typical_people": [
+    "ejecutivo",
+    "asesor financiero",
+    "trabajador profesional",
+    "familia",
+    "adulto mayor activo"
+  ],
+  "diversity_requirements": "Representar diferentes edades (30-70 años) y perfiles socioeconómicos medios-altos. Inclusión de género balanceada.",
+  "preferred_mood": [
+    "profesional",
+    "confiable",
+    "aspiracional",
+    "seguro",
+    "optimista"
+  ],
+  "lighting_style": "Iluminación corporativa clara y profesional. Luz natural suave en escenas de oficina.",
+  "composition_notes": "Composición equilibrada y ordenada. Espacio para métricas y texto estadístico. Evitar complejidad visual excesiva."
+}

@@ -1,0 +1,48 @@
+{
+  "id": "afp-retiro-001",
+  "title": "Banner Planificación de Retiro",
+  "description": "Banner educativo sobre planificación de retiro y ahorro previsional. Debe inspirar confianza y mostrar un futuro seguro y tranquilo. Queremos que las personas vean el valor de planificar con anticipación.",
+  "company_context": {
+    "id": "afp-finance",
+    "company_name": "AFP Demo",
+    "industry": "finance",
+    "industry_description": "Servicios financieros - AFP, seguros, banca",
+    "preferred_visual_style": "corporate",
+    "color_palette": ["#003D7A", "#00A651", "#FFB81C"],
+    "typical_scenes": [
+      {
+        "name": "Asesoría financiera",
+        "description": "Asesor explicando reporte financiero a cliente",
+        "key_elements": ["laptop", "documentos", "gráficos", "ambiente profesional"],
+        "people_description": "Asesor financiero profesional y cliente",
+        "setting": "Oficina moderna, ordenada, con vista o ambiente corporativo"
+      },
+      {
+        "name": "Planificación de futuro",
+        "description": "Personas visualizando su futuro financiero",
+        "key_elements": ["elementos de crecimiento", "futuro", "seguridad"],
+        "people_description": "Individuos o familias pensando en su futuro",
+        "setting": "Ambiente inspirador, limpio, moderno"
+      }
+    ],
+    "required_elements": ["profesionalismo", "confianza", "crecimiento", "estabilidad"],
+    "forbidden_elements": ["dinero en efectivo excesivo", "lujo ostentoso", "elementos infantiles"],
+    "typical_people": ["ejecutivo", "asesor financiero", "cliente", "familia"],
+    "diversity_requirements": "Representar diferentes edades y perfiles económicos",
+    "preferred_mood": ["profesional", "confiable", "aspiracional", "seguro"],
+    "lighting_style": "Iluminación corporativa, clara y profesional",
+    "composition_notes": "Composición equilibrada, espacio para métricas y texto"
+  },
+  "scene_preference": "Asesoría financiera",
+  "target_audience": "Trabajadores de 35-55 años planificando su futuro",
+  "dimensions": "1200x628",
+  "use_case": "banner",
+  "tone": "confiable y aspiracional",
+  "key_message": "Planifica hoy el futuro que mereces",
+  "brand_guidelines": {
+    "primary_colors": ["#003D7A", "#00A651"],
+    "secondary_colors": ["#FFB81C"],
+    "style": "corporativo moderno"
+  },
+  "num_proposals": 3
+}

@@ -1,0 +1,40 @@
+{
+  "id": "clinica-cardio-001",
+  "title": "Banner Servicios de Cardiología",
+  "description": "Banner para promocionar los nuevos servicios de cardiología de la clínica. Debe transmitir profesionalismo, tecnología de punta y calidez humana. Queremos mostrar la relación médico-paciente revisando reportes juntos, generando confianza y mostrando el cuidado personalizado que ofrecemos.",
+  "company_context": {
+    "id": "clinica-healthcare",
+    "company_name": "Clínica Demo",
+    "industry": "healthcare",
+    "industry_description": "Servicios de salud - clínicas y hospitales",
+    "preferred_visual_style": "photorealistic",
+    "color_palette": ["#0066CC", "#00A859", "#FFFFFF"],
+    "typical_scenes": [
+      {
+        "name": "Consulta médica",
+        "description": "Médico revisando reportes o examinando paciente",
+        "key_elements": ["estetoscopio", "bata blanca", "tablet o computadora", "reporte médico"],
+        "people_description": "Médico profesional (30-50 años) y paciente",
+        "setting": "Consultorio médico moderno, limpio, con luz natural"
+      }
+    ],
+    "required_elements": ["profesionalismo", "limpieza", "tecnología moderna", "calidez humana"],
+    "forbidden_elements": ["sangre", "procedimientos invasivos", "dolor"],
+    "typical_people": ["médico", "enfermera", "paciente"],
+    "diversity_requirements": "Representar diversidad etaria y de género. Profesionalismo ante todo.",
+    "preferred_mood": ["profesional", "cálido", "confiable", "esperanzador"],
+    "lighting_style": "Luz natural suave, ambiente luminoso pero no deslumbrante",
+    "composition_notes": "Espacio para texto en tercio superior o lateral. Evitar clutter visual."
+  },
+  "scene_preference": "Consulta médica",
+  "target_audience": "Pacientes potenciales de 40+ años preocupados por salud cardiovascular",
+  "dimensions": "1200x628",
+  "use_case": "banner",
+  "tone": "profesional y acogedor",
+  "key_message": "Tu salud cardiovascular en manos expertas",
+  "brand_guidelines": {
+    "primary_colors": ["#0066CC", "#00A859"],
+    "style": "moderno y profesional"
+  },
+  "num_proposals": 3
+}
