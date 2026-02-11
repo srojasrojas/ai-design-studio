@@ -59,11 +59,34 @@ def list_image_models_sync(api_key: str) -> list[str]:
 if __name__ == "__main__":
     import os
     import sys
+    import argparse
+    import json
     
-    api_key = os.environ.get("OPENAI_API_KEY")
+    parser = argparse.ArgumentParser(description="List available OpenAI models")
+    parser.add_argument(
+        "--config",
+        help="Path to config JSON file with openai_api_key"
+    )
+    args = parser.parse_args()
+    
+    # Try to get API key from config file or environment
+    api_key = None
+    if args.config:
+        try:
+            with open(args.config, 'r', encoding='utf-8') as f:
+                config = json.load(f)
+            api_key = config.get("analysis", {}).get("openai_api_key")
+        except Exception as e:
+            print(f"Error loading config: {e}")
+            sys.exit(1)
     
     if not api_key:
-        print("Error: OPENAI_API_KEY not set in environment")
+        api_key = os.environ.get("OPENAI_API_KEY")
+    
+    if not api_key:
+        print("Error: OPENAI_API_KEY not found")
+        print("Usage: python -m src.utils.model_discovery --config path/to/config.json")
+        print("   or: Set OPENAI_API_KEY environment variable")
         sys.exit(1)
     
     print("=== All Available Models ===")
