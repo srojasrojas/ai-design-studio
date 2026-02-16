@@ -16,6 +16,7 @@ dependencies = [
     "pydantic-ai>=0.0.30",
     "openai>=1.0",
     "httpx>=0.25",
+    "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]

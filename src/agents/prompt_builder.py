@@ -182,6 +182,14 @@ class PromptBuilderAgent:
         if brief.key_message:
             parts.append(f"## Mensaje clave: {brief.key_message}")
         
+        # Logo information (extracted colors for brand consistency)
+        if brief.logo_info and brief.logo_info.dominant_colors:
+            logo_colors = brief.logo_info.dominant_colors[:3]
+            parts.append(f"\n## COLORES DEL LOGO CORPORATIVO: {', '.join(logo_colors)}")
+            parts.append("IMPORTANTE: El banner debe incorporar estos colores del logo para mantener consistencia de marca.")
+            if brief.logo_info.color_palette:
+                parts.append(f"Paleta completa del logo: {', '.join(brief.logo_info.color_palette[:5])}")
+        
         # Brand guidelines (still supported for backwards compatibility)
         bg = brief.brand_guidelines
         if bg.primary_colors:

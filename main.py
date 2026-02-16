@@ -12,11 +12,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from src.config import Settings, load_settings_from_config
-from src.models.brief import Brief, BrandGuidelines
+from src.models.brief import Brief, BrandGuidelines, LogoInfo
 from src.models.company_context import CompanyContext, IndustryType, get_industry_context
 from src.models.feedback import ApprovalStatus
 from src.workflow.orchestrator import WorkflowOrchestrator
 from src.workflow.review_interface import ReviewInterface
+from src.utils.logo_processor import LogoProcessor, LogoAnalysis
 
 
 async def run_workflow(settings: Settings, brief: Brief, reviewer_name: str = "reviewer"):
@@ -129,6 +130,72 @@ def load_brief_from_json(filepath: str) -> Brief:
     return Brief.model_validate(data)
 
 
+def process_logo_for_brief(logo_path: str, brief: Brief) -> Brief:
+    """
+    Process a company logo and add its information to the brief.
+    
+    Args:
+        logo_path: Path to the logo image file
+        brief: The brief to update with logo information
+        
+    Returns:
+        Updated brief with logo_info populated
+    """
+    print(f"\n🎨 Procesando logo: {logo_path}")
+    
+    # Initialize logo processor
+    processor = LogoProcessor(output_dir="output/logos")
+    
+    # Analyze and optionally process the logo
+    analysis = processor.process_logo(
+        logo_path=logo_path,
+        remove_background=None,  # Auto-detect
+        enhance_quality=None     # Auto-detect
+    )
+    
+    # Print analysis results
+    print(f"   📐 Dimensiones: {analysis.width}x{analysis.height}")
+    print(f"   📁 Formato: {analysis.format}")
+    print(f"   🔲 Transparencia: {'Sí' if analysis.has_transparency else 'No'}")
+    
+    if analysis.dominant_colors:
+        print(f"   🎨 Colores dominantes: {', '.join(analysis.dominant_colors[:3])}")
+    
+    if analysis.color_palette:
+        print(f"   🎨 Paleta completa: {', '.join(analysis.color_palette)}")
+    
+    # Print recommendations
+    if analysis.recommendations:
+        print("\n   📋 Recomendaciones:")
+        for rec in analysis.recommendations:
+            print(f"      {rec}")
+    
+    if analysis.processed_path:
+        print(f"\n   ✅ Logo procesado guardado en: {analysis.processed_path}")
+    
+    # Create LogoInfo from analysis
+    logo_info = LogoInfo(
+        original_path=analysis.original_path,
+        processed_path=analysis.processed_path,
+        dominant_colors=analysis.dominant_colors,
+        color_palette=analysis.color_palette,
+        has_transparency=analysis.has_transparency,
+        width=analysis.width,
+        height=analysis.height
+    )
+    
+    # Update brief with logo info
+    # Since Pydantic models are immutable by default, we create a new one
+    brief_dict = brief.model_dump()
+    brief_dict['logo_info'] = logo_info.model_dump()
+    updated_brief = Brief.model_validate(brief_dict)
+    
+    print(f"\n   ✅ Información del logo agregada al brief")
+    print(f"   💡 Los colores del logo se usarán para consistencia en el banner\n")
+    
+    return updated_brief
+
+
 def create_sample_brief() -> Brief:
     """Create a sample brief for testing - Healthcare example."""
     # Usar contexto predefinido de healthcare
@@ -190,6 +257,11 @@ def main():
         action="store_true",
         help="Ejecutar con un brief de demostración"
     )
+    parser.add_argument(
+        "--logo",
+        type=str,
+        help="Ruta al logo de la empresa (PNG, JPEG, etc.) para extraer paleta de colores y mantener consistencia de marca"
+    )
     
     args = parser.parse_args()
     
@@ -225,6 +297,14 @@ def main():
         # Default: use demo brief
         brief = create_sample_brief()
         print("📋 Usando brief por defecto (usa --brief para cargar tu propio brief)")
+    
+    # Process logo if provided
+    if args.logo:
+        try:
+            brief = process_logo_for_brief(args.logo, brief)
+        except Exception as e:
+            print(f"⚠️ Error procesando logo: {e}")
+            print("   Continuando sin información del logo...")
     
     # Run the workflow
     asyncio.run(run_workflow(settings, brief, args.reviewer))

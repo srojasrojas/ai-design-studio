@@ -6,6 +6,32 @@ from datetime import datetime
 from .company_context import CompanyContext
 
 
+class LogoInfo(BaseModel):
+    """Information about a company logo for banner integration."""
+    original_path: str = Field(
+        ...,
+        description="Original path to the logo file"
+    )
+    processed_path: Optional[str] = Field(
+        default=None,
+        description="Path to processed logo (with background removed, etc.)"
+    )
+    dominant_colors: list[str] = Field(
+        default_factory=list,
+        description="Dominant colors extracted from the logo (hex format)"
+    )
+    color_palette: list[str] = Field(
+        default_factory=list,
+        description="Full color palette from the logo"
+    )
+    has_transparency: bool = Field(
+        default=False,
+        description="Whether the logo has transparency"
+    )
+    width: int = Field(default=0, description="Logo width in pixels")
+    height: int = Field(default=0, description="Logo height in pixels")
+
+
 class BrandGuidelines(BaseModel):
     """Brand guidelines to maintain consistency."""
     primary_colors: list[str] = Field(
@@ -56,6 +82,12 @@ class Brief(BaseModel):
     scene_preference: Optional[str] = Field(
         default=None,
         description="Which typical scene to use (references company_context.typical_scenes)"
+    )
+    
+    # Logo information (populated by --logo argument)
+    logo_info: Optional[LogoInfo] = Field(
+        default=None,
+        description="Company logo information for brand consistency"
     )
     
     target_audience: Optional[str] = Field(
