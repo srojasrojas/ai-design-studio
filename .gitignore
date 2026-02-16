@@ -54,3 +54,7 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Temporary files
+*.tmp
+*tmp/
