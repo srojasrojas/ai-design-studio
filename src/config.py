@@ -18,7 +18,7 @@ class Settings(BaseSettings):
         description="OpenAI model for text generation"
     )
     image_model: str = Field(
-        default="dall-e-3",
+        default="gpt-image-1.5",
         description="Model for image generation"
     )
     

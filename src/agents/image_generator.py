@@ -103,6 +103,7 @@ class ImageGeneratorAgent:
         try:
             # Generate image using OpenAI
             response = await self.client.images.generate(
+                model=self.image_model,
                 prompt=generated_prompt.main_prompt,
                 n=1,
                 **gen_params
@@ -110,11 +111,29 @@ class ImageGeneratorAgent:
             
             image_data = response.data[0]
             
+            # DEBUG: Print response structure
+            print(f"\n🔍 DEBUG - API Response for {proposal_id}:")
+            print(f"   Model: {self.image_model}")
+            print(f"   Gen params: {gen_params}")
+            print(f"   Has 'url': {hasattr(image_data, 'url')}")
+            print(f"   Has 'b64_json': {hasattr(image_data, 'b64_json')}")
+            if hasattr(image_data, 'url'):
+                print(f"   URL value: {image_data.url}")
+            if hasattr(image_data, 'b64_json'):
+                b64_present = image_data.b64_json is not None and len(str(image_data.b64_json)) > 0
+                print(f"   B64_json: {'<present>' if b64_present else '<empty>'}")
+            if hasattr(image_data, 'revised_prompt') and image_data.revised_prompt:
+                print(f"   Revised prompt: {image_data.revised_prompt[:100]}...")
+            print()
+            
             # Handle response based on format (URL or base64)
+            # Auto-detect format: if URL is None, use b64_json
+            actual_format = "b64_json" if getattr(image_data, 'url', None) is None else "url"
+            
             image_path = await self._save_image_from_response(
                 image_data=image_data,
                 proposal_id=proposal_id,
-                response_format=gen_params.get("response_format", "url")
+                response_format=actual_format
             )
             
             # Get image URL if available (for reference)

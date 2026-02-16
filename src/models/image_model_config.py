@@ -23,8 +23,8 @@ class ImageModelConfig:
     supported_qualities: Optional[list[str]] = None
     default_quality: Optional[str] = None
     
-    # Response format preference
-    response_format: ResponseFormat = "url"
+    # Response format preference (None if not supported by model)
+    response_format: Optional[ResponseFormat] = "url"
     
     # Whether the model returns a revised_prompt
     has_revised_prompt: bool = False
@@ -79,6 +79,7 @@ class ImageModelConfig:
     def get_generation_params(self, size: str, quality: Optional[str] = None) -> dict:
         """
         Build generation parameters for API call.
+        Does NOT include model, prompt, or n - those are set explicitly in the caller.
         
         Args:
             size: Requested size
@@ -88,11 +89,12 @@ class ImageModelConfig:
             Dict of parameters for images.generate()
         """
         params = {
-            "model": self.model_id,
             "size": self.get_best_size(size),
-            "response_format": self.response_format,
-            "n": 1,
         }
+        
+        # Add response_format only if model supports it
+        if self.response_format is not None:
+            params["response_format"] = self.response_format
         
         # Add quality if supported
         if self.supported_qualities:
@@ -129,14 +131,30 @@ DALL_E_2 = ImageModelConfig(
     max_n=10,
 )
 
-# GPT-Image (hypothetical / future model) - adjust when available
+# GPT-Image-1
 GPT_IMAGE_1 = ImageModelConfig(
     model_id="gpt-image-1",
-    supported_sizes=["1024x1024", "1536x1024", "1024x1536", "auto"],
+    supported_sizes=["1024x1024", "1536x1024", "1024x1536"],
     default_size="1024x1024",
     supported_qualities=["low", "medium", "high"],
     default_quality="high",
     response_format="b64_json",  # Might prefer base64
+    has_revised_prompt=True,
+    max_n=1,
+)
+
+# GPT-Image-1.5
+GPT_IMAGE_1_5 = ImageModelConfig(
+    model_id="gpt-image-1.5",
+    supported_sizes=[
+        "1024x1024",
+        "1536x1024",
+        "1024x1536",
+    ],
+    default_size="1024x1024",
+    supported_qualities=["auto", "high"],
+    default_quality="high",
+    response_format=None,  # Model currently doesn't support this parameter
     has_revised_prompt=True,
     max_n=1,
 )
@@ -158,6 +176,7 @@ MODEL_REGISTRY: dict[str, ImageModelConfig] = {
     "dall-e-3": DALL_E_3,
     "dall-e-2": DALL_E_2,
     "gpt-image-1": GPT_IMAGE_1,
+    "gpt-image-1.5": GPT_IMAGE_1_5,
 }
 
 
