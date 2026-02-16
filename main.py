@@ -130,13 +130,20 @@ def load_brief_from_json(filepath: str) -> Brief:
     return Brief.model_validate(data)
 
 
-def process_logo_for_brief(logo_path: str, brief: Brief) -> Brief:
+def process_logo_for_brief(
+    logo_path: str, 
+    brief: Brief,
+    position: str = "top-left",
+    scale_percent: int = 15
+) -> Brief:
     """
     Process a company logo and add its information to the brief.
     
     Args:
         logo_path: Path to the logo image file
         brief: The brief to update with logo information
+        position: Where to place the logo on the banner
+        scale_percent: Logo size as percentage of banner width
         
     Returns:
         Updated brief with logo_info populated
@@ -173,7 +180,19 @@ def process_logo_for_brief(logo_path: str, brief: Brief) -> Brief:
     if analysis.processed_path:
         print(f"\n   ✅ Logo procesado guardado en: {analysis.processed_path}")
     
-    # Create LogoInfo from analysis
+    # Translate position for display
+    position_names = {
+        "top-left": "esquina superior izquierda",
+        "top-right": "esquina superior derecha", 
+        "bottom-left": "esquina inferior izquierda",
+        "bottom-right": "esquina inferior derecha",
+        "top-center": "centro superior",
+        "bottom-center": "centro inferior"
+    }
+    print(f"\n   📍 Posición del logo: {position_names.get(position, position)}")
+    print(f"   📏 Escala del logo: {scale_percent}% del ancho del banner")
+    
+    # Create LogoInfo from analysis with placement options
     logo_info = LogoInfo(
         original_path=analysis.original_path,
         processed_path=analysis.processed_path,
@@ -181,7 +200,9 @@ def process_logo_for_brief(logo_path: str, brief: Brief) -> Brief:
         color_palette=analysis.color_palette,
         has_transparency=analysis.has_transparency,
         width=analysis.width,
-        height=analysis.height
+        height=analysis.height,
+        position=position,
+        scale_percent=scale_percent
     )
     
     # Update brief with logo info
@@ -191,7 +212,8 @@ def process_logo_for_brief(logo_path: str, brief: Brief) -> Brief:
     updated_brief = Brief.model_validate(brief_dict)
     
     print(f"\n   ✅ Información del logo agregada al brief")
-    print(f"   💡 Los colores del logo se usarán para consistencia en el banner\n")
+    print(f"   💡 Los colores del logo se usarán para consistencia en el banner")
+    print(f"   💡 Se dejará espacio en la {position_names.get(position, position)} para el logo\n")
     
     return updated_brief
 
@@ -262,6 +284,19 @@ def main():
         type=str,
         help="Ruta al logo de la empresa (PNG, JPEG, etc.) para extraer paleta de colores y mantener consistencia de marca"
     )
+    parser.add_argument(
+        "--logo-position",
+        type=str,
+        choices=["top-left", "top-right", "bottom-left", "bottom-right", "top-center", "bottom-center"],
+        default="top-left",
+        help="Posición del logo en el banner (default: top-left)"
+    )
+    parser.add_argument(
+        "--logo-scale",
+        type=int,
+        default=15,
+        help="Tamaño del logo como porcentaje del ancho del banner (5-40, default: 15)"
+    )
     
     args = parser.parse_args()
     
@@ -301,7 +336,17 @@ def main():
     # Process logo if provided
     if args.logo:
         try:
-            brief = process_logo_for_brief(args.logo, brief)
+            # Validate logo scale
+            logo_scale = max(5, min(40, args.logo_scale))
+            if logo_scale != args.logo_scale:
+                print(f"⚠️ Logo scale ajustado a {logo_scale}% (debe estar entre 5-40%)")
+            
+            brief = process_logo_for_brief(
+                logo_path=args.logo, 
+                brief=brief,
+                position=args.logo_position,
+                scale_percent=logo_scale
+            )
         except Exception as e:
             print(f"⚠️ Error procesando logo: {e}")
             print("   Continuando sin información del logo...")

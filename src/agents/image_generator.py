@@ -10,6 +10,7 @@ from ..models.brief import Brief
 from ..models.proposal import ImageProposal, ProposalSet, ProposalStatus
 from ..models.feedback import HumanFeedback
 from ..models.image_model_config import ImageModelConfig, get_model_config
+from ..utils.logo_processor import LogoProcessor
 from .prompt_builder import PromptBuilderAgent, GeneratedPrompt
 
 
@@ -136,6 +137,18 @@ class ImageGeneratorAgent:
                 response_format=actual_format
             )
             
+            # Compose logo onto banner if logo info is provided
+            image_path_with_logo = None
+            if brief.logo_info and image_path:
+                try:
+                    image_path_with_logo = self._compose_logo_on_image(
+                        banner_path=image_path,
+                        brief=brief
+                    )
+                    print(f"   🎨 Logo añadido: {image_path_with_logo}")
+                except Exception as logo_error:
+                    print(f"   ⚠️ No se pudo añadir logo: {logo_error}")
+            
             # Get image URL if available (for reference)
             image_url = getattr(image_data, 'url', None)
             
@@ -152,6 +165,7 @@ class ImageGeneratorAgent:
                 negative_prompt=generated_prompt.negative_prompt,
                 image_url=image_url,
                 image_path=image_path,
+                image_path_with_logo=image_path_with_logo,
                 suggested_text=generated_prompt.suggested_text,
                 rationale=generated_prompt.rationale,
                 status=ProposalStatus.PENDING,
@@ -263,3 +277,38 @@ class ImageGeneratorAgent:
         )
         
         return new_proposal
+    
+    def _compose_logo_on_image(self, banner_path: str, brief: Brief) -> Optional[str]:
+        """
+        Compose the company logo onto the generated banner.
+        
+        Args:
+            banner_path: Path to the generated banner image
+            brief: Brief containing logo_info with placement settings
+            
+        Returns:
+            Path to the banner with logo, or None if failed
+        """
+        if not brief.logo_info:
+            return None
+        
+        # Use processed logo if available, otherwise original
+        logo_path = brief.logo_info.processed_path or brief.logo_info.original_path
+        
+        if not logo_path or not os.path.exists(logo_path):
+            print(f"   ⚠️ Logo no encontrado: {logo_path}")
+            return None
+        
+        # Initialize logo processor
+        processor = LogoProcessor(output_dir=self.output_dir)
+        
+        # Compose logo onto banner
+        output_path = processor.compose_logo_on_banner(
+            banner_path=banner_path,
+            logo_path=logo_path,
+            position=brief.logo_info.position,
+            scale_percent=brief.logo_info.scale_percent,
+            margin_percent=brief.logo_info.margin_percent
+        )
+        
+        return output_path

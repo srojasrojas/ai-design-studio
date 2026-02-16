@@ -49,6 +49,12 @@ ESTRUCTURA DEL PROMPT:
 - Definir composición y espacio para texto
 - Agregar detalles técnicos: "sharp focus", "professionally lit", "natural colors"
 
+COMPOSICIÓN PARA LOGOS:
+- Si se indica que se añadirá un logo, DEJAR ESPACIO LIMPIO en la posición indicada
+- Para logo en esquina: asegurar que esa área tenga fondo simple o difuminado
+- No colocar elementos importantes donde irá el logo
+- Mencionar en el prompt: "clean area in [position] for logo placement"
+
 EVITAR ABSOLUTAMENTE:
 - Términos como: illustration, cartoon, drawing, digital art, 3D render, CGI
 - Referencias a estilos artísticos no fotográficos
@@ -182,13 +188,35 @@ class PromptBuilderAgent:
         if brief.key_message:
             parts.append(f"## Mensaje clave: {brief.key_message}")
         
-        # Logo information (extracted colors for brand consistency)
-        if brief.logo_info and brief.logo_info.dominant_colors:
-            logo_colors = brief.logo_info.dominant_colors[:3]
-            parts.append(f"\n## COLORES DEL LOGO CORPORATIVO: {', '.join(logo_colors)}")
-            parts.append("IMPORTANTE: El banner debe incorporar estos colores del logo para mantener consistencia de marca.")
-            if brief.logo_info.color_palette:
-                parts.append(f"Paleta completa del logo: {', '.join(brief.logo_info.color_palette[:5])}")
+        # Logo information (extracted colors for brand consistency + placement)
+        if brief.logo_info:
+            if brief.logo_info.dominant_colors:
+                logo_colors = brief.logo_info.dominant_colors[:3]
+                parts.append(f"\n## COLORES DEL LOGO CORPORATIVO: {', '.join(logo_colors)}")
+                parts.append("IMPORTANTE: El banner debe incorporar estos colores del logo para mantener consistencia de marca.")
+                if brief.logo_info.color_palette:
+                    parts.append(f"Paleta completa del logo: {', '.join(brief.logo_info.color_palette[:5])}")
+            
+            # Logo placement instructions
+            position = brief.logo_info.position
+            scale = brief.logo_info.scale_percent
+            
+            # Translate position to natural language
+            position_desc = {
+                "top-left": "esquina superior izquierda",
+                "top-right": "esquina superior derecha",
+                "bottom-left": "esquina inferior izquierda",
+                "bottom-right": "esquina inferior derecha",
+                "top-center": "centro superior",
+                "bottom-center": "centro inferior"
+            }.get(position, "esquina superior izquierda")
+            
+            parts.append(f"\n## 🎯 ESPACIO RESERVADO PARA LOGO:")
+            parts.append(f"CRÍTICO: Se añadirá el logo de la empresa en la {position_desc}.")
+            parts.append(f"El logo ocupará aproximadamente {scale}% del ancho del banner.")
+            parts.append(f"DEBES dejar esa zona LIMPIA: sin elementos importantes, texto, ni caras.")
+            parts.append(f"Ideal: fondo difuminado, color sólido suave, o gradiente en esa área.")
+            parts.append(f"En el prompt incluir: 'clean uncluttered area in {position} corner for logo overlay'")
         
         # Brand guidelines (still supported for backwards compatibility)
         bg = brief.brand_guidelines

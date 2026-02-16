@@ -50,6 +50,10 @@ class ImageProposal(BaseModel):
         default=None,
         description="Local file path to the saved image"
     )
+    image_path_with_logo: Optional[str] = Field(
+        default=None,
+        description="Local file path to the image with logo composed"
+    )
     suggested_text: Optional[str] = Field(
         default=None,
         description="Suggested overlay text for the banner"

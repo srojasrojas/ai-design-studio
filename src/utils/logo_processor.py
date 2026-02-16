@@ -560,6 +560,92 @@ class LogoProcessor:
         """Convert hex string to RGB tuple."""
         hex_color = hex_color.lstrip('#')
         return tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+    
+    def compose_logo_on_banner(
+        self,
+        banner_path: str,
+        logo_path: str,
+        position: str = "top-left",
+        scale_percent: int = 15,
+        margin_percent: int = 3,
+        output_path: Optional[str] = None
+    ) -> str:
+        """
+        Compose a logo onto a banner image.
+        
+        Args:
+            banner_path: Path to the banner image
+            logo_path: Path to the logo (preferably with transparency)
+            position: Where to place logo - 'top-left', 'top-right', 
+                     'bottom-left', 'bottom-right', 'top-center', 'bottom-center'
+            scale_percent: Logo width as percentage of banner width (5-40)
+            margin_percent: Margin from edges as percentage (1-10)
+            output_path: Where to save the result (default: banner_with_logo.png)
+            
+        Returns:
+            Path to the composed image
+        """
+        # Load banner
+        banner = Image.open(banner_path)
+        if banner.mode != 'RGBA':
+            banner = banner.convert('RGBA')
+        
+        # Load logo
+        logo = Image.open(logo_path)
+        if logo.mode != 'RGBA':
+            logo = logo.convert('RGBA')
+        
+        banner_width, banner_height = banner.size
+        
+        # Calculate logo size
+        target_logo_width = int(banner_width * scale_percent / 100)
+        logo_aspect = logo.height / logo.width
+        target_logo_height = int(target_logo_width * logo_aspect)
+        
+        # Resize logo
+        logo_resized = logo.resize(
+            (target_logo_width, target_logo_height),
+            Image.Resampling.LANCZOS
+        )
+        
+        # Calculate margins
+        margin_x = int(banner_width * margin_percent / 100)
+        margin_y = int(banner_height * margin_percent / 100)
+        
+        # Calculate position
+        if position == "top-left":
+            x, y = margin_x, margin_y
+        elif position == "top-right":
+            x = banner_width - target_logo_width - margin_x
+            y = margin_y
+        elif position == "bottom-left":
+            x = margin_x
+            y = banner_height - target_logo_height - margin_y
+        elif position == "bottom-right":
+            x = banner_width - target_logo_width - margin_x
+            y = banner_height - target_logo_height - margin_y
+        elif position == "top-center":
+            x = (banner_width - target_logo_width) // 2
+            y = margin_y
+        elif position == "bottom-center":
+            x = (banner_width - target_logo_width) // 2
+            y = banner_height - target_logo_height - margin_y
+        else:
+            # Default to top-left
+            x, y = margin_x, margin_y
+        
+        # Composite logo onto banner
+        banner.paste(logo_resized, (x, y), logo_resized)
+        
+        # Determine output path
+        if output_path is None:
+            banner_stem = Path(banner_path).stem
+            output_path = str(Path(self.output_dir) / f"{banner_stem}_with_logo.png")
+        
+        # Save result
+        banner.save(output_path, "PNG", optimize=True)
+        
+        return output_path
 
 
 def get_logo_colors_for_prompt(analysis: LogoAnalysis) -> str:

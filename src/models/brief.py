@@ -1,9 +1,16 @@
 """Brief model - Input from user describing what they need."""
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Literal
 from datetime import datetime
 
 from .company_context import CompanyContext
+
+
+# Logo placement positions
+LogoPosition = Literal[
+    "top-left", "top-right", "bottom-left", "bottom-right", 
+    "top-center", "bottom-center"
+]
 
 
 class LogoInfo(BaseModel):
@@ -30,6 +37,24 @@ class LogoInfo(BaseModel):
     )
     width: int = Field(default=0, description="Logo width in pixels")
     height: int = Field(default=0, description="Logo height in pixels")
+    
+    # Placement options for banner composition
+    position: LogoPosition = Field(
+        default="top-left",
+        description="Where to place the logo on the banner"
+    )
+    scale_percent: int = Field(
+        default=15,
+        ge=5,
+        le=40,
+        description="Logo size as percentage of banner width (5-40%)"
+    )
+    margin_percent: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+        description="Margin from edges as percentage of banner dimensions"
+    )
 
 
 class BrandGuidelines(BaseModel):
